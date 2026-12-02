@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <!-- viewport-fit=cover: deja usar toda la pantalla del iPhone (con notch) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <title>Papelito</title>
+
+    <!-- ===== PWA / iPhone: "Agregar a pantalla de inicio" ===== -->
+    <link rel="manifest" href="manifest.json">
+    <!-- Se abre a pantalla completa, como una app, sin la barra de Safari -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <!-- Nombre debajo del ícono -->
+    <meta name="apple-mobile-web-app-title" content="Papelito">
+    <!-- "default": barra de estado normal (se adapta a claro/oscuro) -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <!-- Ícono de iPhone (180x180, sin transparencia) -->
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+    <!-- Color de la barra del navegador, claro y oscuro -->
+    <meta name="theme-color" content="#b9dfe9" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0d1b2a" media="(prefers-color-scheme: dark)">
+
+    <!-- Tipografías: Caveat (lo escrito a mano) y Nunito (interfaz) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- ENCABEZADO: título + quiénes comparten la lista -->
+    <header class="encabezado">
+        <h1>Papelito</h1>
+        <div class="personas" aria-label="Quiénes comparten la lista">
+            <button type="button" class="persona persona--m" title="Mamá">M</button>
+            <button type="button" class="persona persona--yo" title="Yo">Yo</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- POST-IT: acá vive la lista -->
+        <section class="postit">
+            <span class="iman" aria-hidden="true"></span>
+            <h2 class="postit__titulo">Falta comprar</h2>
+
+            <!-- Pendientes: los dibuja app.js -->
+            <p id="vacio" class="vacio" hidden>Nada por ahora.<br>¡Anotá lo que falta!</p>
+            <ul id="lista" class="items"></ul>
+
+            <!-- Comprados: debajo de la línea punteada -->
+            <ul id="comprados" class="items items--comprados"></ul>
+        </section>
+
+        <!-- Links de acciones -->
+        <div class="acciones">
+            <button type="button" class="link" id="btn-limpiar">Limpiar comprados</button>
+            <button type="button" class="link" id="btn-copiar">Copiar lista</button>
+            <button type="button" class="link" id="btn-compartir">Compartir</button>
+        </div>
+    </main>
+
+    <!-- BARRA FIJA ABAJO: imanes de sugerencias + input -->
+    <footer class="barra">
+        <!-- Aviso con "Deshacer" -->
+        <div id="aviso" class="aviso" role="status" aria-live="polite" hidden>
+            <span id="aviso-texto"></span>
+            <button type="button" id="aviso-deshacer" class="aviso__btn">Deshacer</button>
+        </div>
+
+        <div class="imanes" id="sugerencias">
+            <button type="button" class="iman-chip">yerba</button>
+            <button type="button" class="iman-chip">leche</button>
+            <button type="button" class="iman-chip">pan</button>
+            <button type="button" class="iman-chip">huevos</button>
+            <button type="button" class="iman-chip">azúcar</button>
+            <button type="button" class="iman-chip">papel higiénico</button>
+        </div>
+
+        <form id="formulario" class="formulario" autocomplete="off">
+            <label class="campo">
+                <!-- Ícono de lápiz (SVG inline, sin archivos extra) -->
+                <svg class="campo__icono" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor" />
+                </svg>
+                <!-- font-size 16px en el CSS: evita el zoom automático de iPhone -->
+                <input id="entrada" type="text" placeholder="Anotá lo que falta…" enterkeyhint="done" autocapitalize="sentences">
+            </label>
+            <button type="submit" class="boton">Anotar</button>
+        </form>
+    </footer>
+
+    <!-- ¿Quién sos? Se pregunta una sola vez (y se puede cambiar tocando los círculos de arriba) -->
+    <div id="quien" class="quien" role="dialog" aria-modal="true" aria-labelledby="quien-titulo" hidden>
+        <div class="quien__caja">
+            <h2 id="quien-titulo">¿Quién sos?</h2>
+            <p>Así se ve quién anotó cada cosa.</p>
+            <button type="button" class="boton boton--m" data-quien="m"></button>
+            <button type="button" class="boton" data-quien="yo"></button>
+        </div>
+    </div>
+
+    <!-- Primera vez: crear la lista o entrar con el link/código que te mandaron -->
+    <div id="casa" class="quien" role="dialog" aria-modal="true" aria-labelledby="casa-titulo" hidden>
+        <div class="quien__caja">
+            <h2 id="casa-titulo">¡Hola!</h2>
+            <p>Creá la lista y mandale el link a quien la comparte.</p>
+            <button type="button" class="boton" id="btn-crear-casa">Crear nuestra lista</button>
+            <p class="quien__o">¿Ya te mandaron un link?<br>Pegalo acá:</p>
+            <form id="form-codigo" class="quien__form" autocomplete="off">
+                <input id="entrada-codigo" type="text" placeholder="Link o código" autocapitalize="off" autocorrect="off" spellcheck="false">
+                <button type="submit" class="boton boton--claro">Entrar</button>
+            </form>
+            <p id="error-codigo" class="quien__error" hidden>Ese código no parece válido.</p>
+        </div>
+    </div>
+
+    <!-- type="module": necesario para importar Firebase -->
+    <script type="module" src="app.js"></script>
+    <script>
+        // Registra el service worker (solo funciona con https o localhost)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,617 @@
+/* ============================================================
+   PAPELITO - estilos
+   Idea: una heladera celeste con un post-it amarillo pegado.
+   Los colores viven en variables (:root) para poder cambiarlos
+   de un solo lugar y para el modo oscuro.
+   ============================================================ */
+
+:root {
+    /* Heladera */
+    --fondo: linear-gradient(90deg, #b9dfe9 0%, #c9e8f0 55%, #b3d9e4 100%);
+    --titulo: #16324a;
+
+    /* Post-it */
+    --postit: #ffe27a;
+    --postit-borde: #f2cf5a;
+    --postit-sombra: rgba(22, 50, 74, 0.28);
+    --tinta: #2a2a2a;
+    --autor: #6b5a1c;
+    --linea-comprados: #d9b84a;
+    --tachado: #7b6a2e;
+
+    /* Acentos */
+    --urgente: #c13d17;
+    --ok: #2f7a3a;
+    --azul: #16324a;
+    --naranja: #e4572e;
+
+    /* Barra de abajo */
+    --barra: rgba(201, 232, 240, 0.92);
+    --campo: #ffffff;
+    --campo-texto: #2a2a2a;
+    --link: #16324a;
+
+    --letra-mano: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+    --letra-ui: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* MODO OSCURO AUTOMÁTICO: sigue la configuración del iPhone.
+   La heladera pasa a azul noche; el post-it sigue amarillo pero apagado. */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --fondo: linear-gradient(90deg, #0d1b2a 0%, #14263a 55%, #0b1724 100%);
+        --titulo: #e8f1f7;
+        --postit: #d9bd5c;
+        --postit-borde: #bfa444;
+        --postit-sombra: rgba(0, 0, 0, 0.55);
+        --autor: #5c4d17;
+        --linea-comprados: #a88c34;
+        --tachado: #6a5b25;
+        --urgente: #a8300f;
+        --barra: rgba(13, 27, 42, 0.92);
+        --campo: #1d3248;
+        --campo-texto: #f0f5f9;
+        --link: #a9cde0;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    /* Evita que iPhone agrande el texto al girar la pantalla */
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--fondo);
+    background-attachment: fixed;
+    font-family: var(--letra-ui);
+    color: var(--titulo);
+    /* Espacio abajo para que la barra fija no tape el final de la lista */
+    padding-bottom: 190px;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Encabezado ---------- */
+.encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: calc(env(safe-area-inset-top) + 14px) 22px 6px;
+}
+
+.encabezado h1 {
+    margin: 0;
+    font-family: var(--letra-mano);
+    font-weight: 700;
+    font-size: 38px;
+    line-height: 1;
+    color: var(--titulo);
+}
+
+.personas {
+    display: flex;
+    gap: 6px;
+}
+
+/* Círculos con la inicial de cada persona */
+.persona {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    color: #fff;
+    font-weight: 800;
+    font-size: 12px;
+}
+
+.persona--m {
+    background: var(--naranja);
+}
+
+.persona--yo {
+    background: var(--azul);
+}
+
+/* En oscuro el azul de "Yo" se perdería contra el fondo: le sumo un borde claro */
+@media (prefers-color-scheme: dark) {
+    .persona--yo {
+        background: #1f6fb2;
+    }
+}
+
+/* ---------- Post-it ---------- */
+main {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 26px 18px 0;
+}
+
+.postit {
+    position: relative;
+    background: var(--postit);
+    border-bottom: 5px solid var(--postit-borde);
+    border-radius: 3px 3px 6px 6px;
+    padding: 34px 20px 22px;
+    /* El post-it crece solo según la cantidad de ítems */
+    min-height: 240px;
+    transform: rotate(-1.4deg);
+    box-shadow: 0 10px 22px var(--postit-sombra), 0 2px 4px rgba(0, 0, 0, 0.12);
+}
+
+/* Imán rojo redondo arriba al centro */
+.iman {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    width: 30px;
+    height: 30px;
+    margin-left: -15px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff8a66, #b8401e);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+}
+
+.postit__titulo {
+    display: inline-block;
+    margin: 0 0 8px;
+    font-family: var(--letra-mano);
+    font-weight: 400;
+    font-size: 34px;
+    line-height: 1.1;
+    color: var(--tinta);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+}
+
+/* ---------- Ítems ---------- */
+.items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px; /* alto cómodo para el dedo (>44px) */
+    padding: 4px 0;
+    cursor: pointer;
+    /* Para el gesto de deslizar en la etapa 2 */
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.item__texto {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--letra-mano);
+    font-weight: 700;
+    font-size: 30px;
+    line-height: 1.1;
+    color: var(--tinta);
+    overflow-wrap: anywhere;
+}
+
+.item__autor {
+    font-family: var(--letra-ui);
+    font-size: 12px;
+    color: var(--autor);
+}
+
+/* Checkbox cuadrado "dibujado a mano" (levemente rotado) */
+.check {
+    flex: none;
+    position: relative;
+    width: 26px;
+    height: 26px;
+    border: 2.5px solid var(--tinta);
+    border-radius: 3px;
+    transform: rotate(-3deg);
+}
+
+/* Urgente: texto rojo + "¡hoy!" al costado */
+.item--urgente .item__texto {
+    color: var(--urgente);
+}
+
+.item__hoy {
+    font-family: var(--letra-mano);
+    font-weight: 700;
+    font-size: 24px;
+    color: var(--urgente);
+    transform: rotate(-4deg);
+}
+
+/* Comprados: bajo una línea punteada, con tilde verde y texto tachado */
+.items--comprados {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 2px dotted var(--linea-comprados);
+}
+
+.items--comprados:empty {
+    display: none;
+}
+
+.item--comprado .item__texto {
+    color: var(--tachado);
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+}
+
+.item--comprado .item__autor {
+    opacity: 0.8;
+}
+
+.check--ok {
+    border-color: var(--ok);
+}
+
+/* El tilde se dibuja con un "L" girada */
+.check--ok::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 0;
+    width: 8px;
+    height: 15px;
+    border: solid var(--ok);
+    border-width: 0 4px 4px 0;
+    transform: rotate(40deg);
+}
+
+/* ---------- Links de acciones ---------- */
+.acciones {
+    display: flex;
+    justify-content: center;
+    gap: 26px;
+    margin-top: 22px;
+}
+
+.link {
+    min-height: 44px;
+    padding: 0 6px;
+    border: 0;
+    background: none;
+    font-family: var(--letra-ui);
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+/* ---------- Barra fija de abajo ---------- */
+.barra {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 10px 14px calc(env(safe-area-inset-bottom) + 12px);
+    background: var(--barra);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 -6px 18px rgba(22, 50, 74, 0.12);
+}
+
+.barra > * {
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Imanes de sugerencias: scroll horizontal si no entran */
+.imanes {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 2px 2px 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.imanes::-webkit-scrollbar {
+    display: none;
+}
+
+.iman-chip {
+    flex: none;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    color: #fff;
+    font-family: var(--letra-ui);
+    font-weight: 800;
+    font-size: 15px;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22), 0 4px 8px rgba(0, 0, 0, 0.18);
+    cursor: pointer;
+}
+
+/* Cada imán con su color (se repiten en ciclo) */
+.iman-chip:nth-child(6n + 1) { background: #e4572e; }
+.iman-chip:nth-child(6n + 2) { background: #16324a; }
+.iman-chip:nth-child(6n + 3) { background: #2f7a3a; }
+.iman-chip:nth-child(6n + 4) { background: #8a4fbf; }
+.iman-chip:nth-child(6n + 5) { background: #9a5b00; }
+.iman-chip:nth-child(6n + 6) { background: #1f6fb2; }
+
+.iman-chip:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22);
+}
+
+/* Input + botón */
+.formulario {
+    display: flex;
+    gap: 10px;
+}
+
+.campo {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--campo);
+    box-shadow: inset 0 0 0 2px rgba(22, 50, 74, 0.12);
+    color: var(--autor);
+}
+
+.campo:focus-within {
+    box-shadow: inset 0 0 0 2px var(--azul);
+}
+
+.campo__icono {
+    flex: none;
+}
+
+.campo input {
+    flex: 1;
+    min-width: 0;
+    height: 50px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-family: var(--letra-ui);
+    font-weight: 600;
+    /* 16px como mínimo: con menos, Safari de iPhone hace zoom al tocar */
+    font-size: 16px;
+    color: var(--campo-texto);
+}
+
+.boton {
+    flex: none;
+    min-height: 50px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--azul);
+    color: #fff;
+    font-family: var(--letra-ui);
+    font-weight: 800;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+@media (prefers-color-scheme: dark) {
+    .boton {
+        background: #1f6fb2;
+    }
+}
+
+.boton:active {
+    transform: scale(0.97);
+}
+
+/* Respeta a quien pidió menos animaciones */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* ============================================================
+   ETAPA 2: estados dinámicos
+   ============================================================ */
+
+/* Lista vacía */
+.vacio {
+    margin: 18px 0 8px;
+    font-family: var(--letra-mano);
+    font-weight: 700;
+    font-size: 30px;
+    line-height: 1.15;
+    color: var(--tachado);
+}
+
+.vacio[hidden],
+.link[hidden],
+.aviso[hidden],
+.quien[hidden],
+.aviso__btn[hidden] {
+    display: none;
+}
+
+/* Ítem resaltado cuando intentás duplicarlo */
+.item--resaltado {
+    animation: resaltar 1.4s ease-out;
+}
+
+@keyframes resaltar {
+    0%, 40% { background: rgba(255, 138, 102, 0.55); box-shadow: 0 0 0 6px rgba(255, 138, 102, 0.55); }
+    100% { background: transparent; box-shadow: 0 0 0 6px transparent; }
+}
+
+/* Botón "!" (urgente). Mide 44px de alto para el dedo. */
+.btn-urgente {
+    flex: none;
+    width: 40px;
+    height: 44px;
+    margin: -4px -8px -4px 0;
+    border: 0;
+    background: none;
+    font-family: var(--letra-mano);
+    font-weight: 700;
+    font-size: 30px;
+    color: var(--tachado);
+    opacity: 0.45;
+    cursor: pointer;
+}
+
+.btn-urgente--on {
+    color: var(--urgente);
+    opacity: 1;
+}
+
+.item--comprado .item__autor {
+    margin-right: 0;
+}
+
+/* Yo: marco el círculo que soy */
+.persona {
+    border: 0;
+    padding: 0;
+    font-family: var(--letra-ui);
+    cursor: pointer;
+}
+
+.persona--soy {
+    box-shadow: 0 0 0 3px var(--postit), 0 0 0 5px var(--titulo);
+}
+
+/* Cartel de aviso con "Deshacer" (flota sobre la barra de abajo) */
+.aviso {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: calc(100% + 10px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 6px 4px 18px;
+    min-height: 48px;
+    border-radius: 14px;
+    background: #16324a;
+    color: #fff;
+    font-weight: 600;
+    font-size: 15px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+.aviso__btn {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    background: none;
+    color: #ffe27a;
+    font-family: var(--letra-ui);
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+/* Pantalla "¿Quién sos?" */
+.quien {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(13, 27, 42, 0.6);
+}
+
+.quien__caja {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 340px;
+    padding: 26px 22px;
+    border-radius: 18px;
+    background: var(--postit);
+    color: var(--tinta);
+    text-align: center;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+}
+
+.quien__caja h2 {
+    margin: 0;
+    font-family: var(--letra-mano);
+    font-size: 38px;
+    line-height: 1;
+}
+
+.quien__caja p {
+    margin: 0 0 6px;
+    font-size: 15px;
+}
+
+.boton--m {
+    background: var(--naranja);
+}
+
+/* ============================================================
+   ETAPA 4: pantalla de bienvenida (crear / entrar a una casa)
+   ============================================================ */
+.quien__o {
+    margin-top: 10px !important;
+    font-size: 14px !important;
+}
+
+.quien__form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.quien__form input {
+    height: 50px;
+    padding: 0 16px;
+    border: 2px solid rgba(42, 42, 42, 0.25);
+    border-radius: 999px;
+    background: #fff;
+    color: #2a2a2a;
+    font-family: var(--letra-ui);
+    font-weight: 600;
+    font-size: 16px; /* 16px: sin zoom en iPhone */
+}
+
+.boton--claro {
+    background: rgba(22, 50, 74, 0.12);
+    color: #16324a;
+}
+
+.quien__error {
+    margin: 0 !important;
+    color: var(--urgente);
+    font-weight: 800;
+    font-size: 14px !important;
+}
+
+.quien__error[hidden] {
+    display: none;
+}
+
+.acciones {
+    flex-wrap: wrap;
+    gap: 4px 20px;
+}
