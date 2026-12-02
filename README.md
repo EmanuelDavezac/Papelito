@@ -99,8 +99,8 @@ Después del deploy, hacé el **paso 2.7** (dominio autorizado).
 ## 4. Usarla (tú y tu mamá)
 
 1. **Vos**, desde el iPhone, abrí la URL de Vercel en **Safari** → **Crear nuestra lista**.
-2. Se abre la hoja de compartir: mandale el link a tu mamá por WhatsApp. (Tiene la forma `https://…/?casa=XXXXXXXX…`. Ese código es la llave de la lista.)
-3. **Tu mamá** abre el link en **Safari** → elige "Soy Mamá".
+2. Se abre la hoja de compartir: mandale el link a Sandra por WhatsApp. (Tiene la forma `https://…/?casa=XXXXXXXX…`. Ese código es la llave de la lista.)
+3. **Tu mamá** abre el link en **Safari** → elige "Soy Sandra".
 4. **Muy importante, los dos:** *con el link abierto*, tocar **Compartir (⬆️) → Agregar a pantalla de inicio**.
    En iPhone la app instalada tiene su propio almacenamiento, separado de Safari. Si se instala desde el link con `?casa=…`, ya trae el código de casa. Si la instalaran desde la página sin código, les pedirá crear una lista o pegar el link.
 5. Desde ahí se abre como app, a pantalla completa.
@@ -118,7 +118,7 @@ Después del deploy, hacé el **paso 2.7** (dominio autorizado).
 - **Limpiar comprados / Copiar lista / Compartir:** los links debajo del papelito.
 - **Cambiar de persona:** tocá los círculos **M / Yo** de arriba.
 
-Para que tu nombre aparezca en lugar de "Hijo", editá `NOMBRES` al principio de `app.js`.
+Los nombres que se muestran (Sandra y Emanuel) están en `NOMBRES`, al principio de `app.js`.
 
 ---
 

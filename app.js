@@ -13,8 +13,8 @@
 
 /* ---------- Configuración ---------- */
 
-// Nombres que se muestran. Poné acá tu nombre en lugar de "Hijo".
-const NOMBRES = { m: 'Mamá', yo: 'Hijo' };
+// Nombres que se muestran en la lista y en el cartel de "¿Quién sos?".
+const NOMBRES = { m: 'Sandra', yo: 'Emanuel' };
 
 const TEXTO_URGENTE = '¡hoy!';
 const SEGUNDOS_AVISO = 6;        // cuánto dura el cartel "Deshacer"
